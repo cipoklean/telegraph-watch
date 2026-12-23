@@ -4,7 +4,7 @@
 
 > A page that says "we have users" asks for trust. This one lists receipts, reads each one back from the Telegraph node in your browser, and shows which wallet paid. Today it lists six receipts, all paid by the project's own wallets, and none from anyone else.
 
-- **Live page:** https://cipoklean.github.io/telegraph-watch/
+- **Live page:** https://cipoklean.eu.cc/telegraph-watch/
 - **Run the watch yourself:** [telegraph-purse/usecases/telegraph-watch](https://github.com/cipoklean/telegraph-purse/tree/main/usecases/telegraph-watch)
 - **Track:** Telegraph Hackathon Season II Part 2, Missions [#202](https://github.com/telegraphprotocol/bounties/issues/202) and [#266](https://github.com/telegraphprotocol/bounties/issues/266)
 - **Network:** Telegraph testnet, test USDC on Ethereum Sepolia. No real money moves.
@@ -51,7 +51,7 @@ The pack asks the two Plumbline miners first because the same author runs them. 
 
 ## Try It in 5 Minutes
 
-**Check the receipts (no install):** open the [live page](https://cipoklean.github.io/telegraph-watch/) and follow the link on any row to its record on the node. You can also paste any epoch and receipt hash into the check form.
+**Check the receipts (no install):** open the [live page](https://cipoklean.eu.cc/telegraph-watch/) and follow the link on any row to its record on the node. You can also paste any epoch and receipt hash into the check form.
 
 **Run the watch on your own wallet (Node 20+):**
 
