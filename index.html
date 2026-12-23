@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Telegraph Watch: a self-hostable on-chain and filing watch you can verify</title>
+<meta name="description" content="Watch gas, a wallet, TVL, token supply, SEC filings or a validator. Every answer is bought through Telegraph from your own wallet, and every receipt verifies on the node.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Telegraph Watch: a self-hostable on-chain and filing watch you can verify">
+<meta property="og:description" content="Every answer bought through Telegraph from your own wallet; every receipt verifies on the node.">
+<meta property="og:url" content="https://cipoklean.github.io/telegraph-watch/">
+<meta property="og:image" content="https://cipoklean.github.io/telegraph-watch/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eef0f3">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400..700&family=Chivo+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<style>
+:root {
+  --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
+  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
+  --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
+  --font-display: "Chivo", system-ui, sans-serif;
+  --font-text: "Chivo", system-ui, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: 0.96;
+}
+/* page CSS: the receipt panel and the ledger table, the one UI the kit lacks */
+.rcard { font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); padding: var(--s-5); display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); height: 100%; }
+.rcard__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.rcard__tag { font-size: var(--t-label); letter-spacing: .02em; color: var(--muted); text-transform: none; }
+.rcard__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--action); display: inline-block; margin-right: 8px; vertical-align: 1px; }
+.rcard__ans { font-size: clamp(32px, 4.4vw, 60px); line-height: 1.05; margin: 0; color: var(--ink); word-break: break-word; }
+.rcard__ans small { display: block; font-family: var(--font-text); font-size: var(--t-small); color: var(--muted); margin-top: 6px; }
+.rcard__foot { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.rcard__ok { color: var(--action); font-weight: 500; }
+.ledger { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 14px; }
+.ledger th, .ledger td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.ledger th { font-family: var(--font-text); font-size: var(--t-label); color: var(--ink); font-weight: 500; }
+.ledger td.num { text-align: right; }
+.ledger .mono { font-family: var(--font-mono); }
+.ledger__who { display: inline-flex; align-items: center; gap: 8px; }
+.pill { font-family: var(--font-text); font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 2px; color: var(--muted); white-space: nowrap; }
+.pill--ind { color: var(--action-ink); background: var(--action); border-color: var(--action); }
+.ledger-wrap { margin-top: var(--s-5); }
+.tally-line { margin-top: var(--s-4); color: var(--ink); max-width: 62ch; }
+.tally-line [data-tally-total], .tally-line [data-tally-op], .tally-line [data-tally-ind] { font-family: var(--font-mono); }
+/* shape-only diagram cards (house rule 7: a hub, lanes, pulses) — the section's visual, no baked text */
+.dgm { border: 1px solid var(--line); background: var(--surface); aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; padding: var(--s-6); }
+.dgm svg { width: 100%; height: 100%; display: block; }
+.dgm--wide { aspect-ratio: 16 / 8.6; padding: var(--s-3); }
+.dgm .node { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.dgm .node--on { fill: var(--action); stroke: var(--action); }
+.dgm .edge { stroke: var(--ink); stroke-width: 1.5; fill: none; opacity: .45; }
+.dgm .edge--on { stroke: var(--action); opacity: 1; }
+.dgm .dot { fill: var(--action); }
+.steps-list { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.steps-list li { padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+.steps-list li:last-child { border-bottom: 0; }
+.steps-list strong { display: block; font-weight: 500; }
+.cmdblock { font-family: var(--font-mono); font-size: 12px; line-height: 1.6; margin: var(--s-4) 0 0; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.cmdblock .c { color: var(--ink); }
+.rep-link { display: inline-block; margin-top: var(--s-3); }
+.checkform { margin-top: var(--s-3); border: 1px solid var(--line); background: var(--surface); padding: 10px var(--s-3); display: flex; flex-direction: column; gap: 8px; }
+.checkform h3 { margin: 0; font-size: 15px; font-weight: 500; }
+.checkform label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink); }
+.checkform input { font-family: var(--font-mono); font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 2px; }
+.checkform input:focus-visible { outline: 2px solid var(--action); outline-offset: 1px; }
+.checkform__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-4); }
+.checkform__row label { min-width: 0; }
+.checkform input { width: 100%; min-width: 0; box-sizing: border-box; }
+.checkform__result { font-size: 13px; line-height: 1.5; color: var(--ink); min-height: 1.4em; margin: 0; }
+.checkform .btn { font-size: 13px; padding: 8px 14px; }
+@media (max-width: 480px) {
+  .ledger { font-size: 11px; }
+  .ledger th, .ledger td { padding: 8px 5px; }
+  .pill { font-size: 10px; padding: 2px 6px; }
+  .checkform input { min-height: 44px; padding: 10px; }
+  .checkform .btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .steps-list li { padding: 6px 0; }
+  .ledger .col-payer { display: none; }
+  .dgm--wide { aspect-ratio: 16 / 8.4; padding: 12px; }
+  .tally-line { font-size: 13px; }
+  .checkform { gap: 6px; }
+  .checkform__result { min-height: 0; }
+  .ledger th, .ledger td { padding: 6px 4px; }
+  .steps-list li p { font-size: 14px; }
+  .cmdblock { font-size: 11px; line-height: 1.5; }
+}
+.checkform__result .mono { font-family: var(--font-mono); font-size: 13px; }
+.checkform__verdict { font-weight: 500; }
+.checkform__verdict--other { color: var(--action); }
+
+.steps-list p { margin: 4px 0 0; color: var(--ink); }
+#proof .mo-la__sub { color: var(--ink); }
+@media (max-width: 1023px) { .ledger th:nth-child(3), .ledger td:nth-child(3) { display: none; } }
+@media (max-width: 639px) { .ledger th:nth-child(2), .ledger td:nth-child(2) { display: none; } }
+.rows__name small { display: block; font-weight: 400; font-size: var(--t-small); color: var(--muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero split, nav nav-centre, close close-type, footer footer-columns, rhythm dark-band, buttons arrow, mark ring
+     palette cool-grey-cobalt; type Chivo + Chivo Mono; radius sharp
+     moments: pinned-chapters at #how -->
+
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Telegraph Watch</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#receipts">Receipts</a></div>
+      <div class="nav__item"><a class="nav__link" href="#watches">Watches</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#how">Self-host it</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Testnet, about $0.01 a check</p>
+        <h1 id="hero-h">A self-hostable watch you can verify</h1>
+        <p class="hero__lead">It buys each answer through Telegraph from your own wallet, and every receipt verifies on the node.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#how">Self-host it<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          <a class="btn btn--secondary" href="#receipts">See the receipts</a>
+        </div>
+      </div>
+      <div class="hero__media span-6 start-7">
+        <div class="rcard ui ui-panel" data-latest role="img" aria-label="The most recent receipt: gas 0.0603 gwei, paid to plumbline-chain, not checked against the node yet">
+          <div class="rcard__head"><span class="rcard__tag"><span class="rcard__dot"></span>gas, ethereum</span><span class="rcard__tag">epoch 237</span></div>
+          <p class="rcard__ans">0.0603 gwei<small>paid to plumbline-chain (6355)</small></p>
+          <div class="rcard__foot"><span class="rcard__ok" data-hero-status>reading the node — not checked yet</span><span>payer 0x08cd…5e5e</span><span>class paid_consumer</span></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="receipts" aria-labelledby="receipts-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="receipts-h">The live receipt ledger</h2>
+        <p class="measure">A watch pays a miner per call, and the node records who paid and which miner answered. This table reads that record live, so our own test traffic and real independent use stay apart.</p>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-6">
+          <table class="ledger" data-ledger>
+            <thead><tr><th>Watch</th><th>Answered by</th><th class="col-payer">Payer</th><th class="num">Paid</th><th>Who</th></tr></thead>
+            <tbody data-ledger-body>
+              <tr><td>gas</td><td class="mono">plumbline-chain</td><td class="mono col-payer">0x08cd…5e5e</td><td class="num mono">$0.01</td><td><span class="pill">project wallet</span></td></tr>
+              <tr><td>wallet</td><td class="mono">plumbline-chain</td><td class="mono col-payer">0x08cd…5e5e</td><td class="num mono">$0.01</td><td><span class="pill">project wallet</span></td></tr>
+              <tr><td>TVL</td><td class="mono">plumbline-chain</td><td class="mono col-payer">0x08cd…5e5e</td><td class="num mono">$0.01</td><td><span class="pill">project wallet</span></td></tr>
+              <tr><td>token supply</td><td class="mono">plumbline-chain</td><td class="mono col-payer">0x08cd…5e5e</td><td class="num mono">$0.01</td><td><span class="pill">project wallet</span></td></tr>
+              <tr><td>SEC filings</td><td class="mono">plumbline-edgar</td><td class="mono col-payer">0x08cd…5e5e</td><td class="num mono">$0.01</td><td><span class="pill">project wallet</span></td></tr>
+              <tr><td>validator</td><td class="mono">plumbline-chain</td><td class="mono col-payer">0x08cd…5e5e</td><td class="num mono">$0.01</td><td><span class="pill">project wallet</span></td></tr>
+            </tbody>
+          </table>
+          <p class="tally-line" data-tally-line>Reading the node — the receipts above are not checked yet.</p>
+        </div>
+        <div class="span-6 start-7">
+          <div class="dgm dgm--wide" role="img" aria-label="Flow: your wallet pays a miner, and the node keeps the receipt it answered">
+            <svg viewBox="0 0 200 260" aria-hidden="true">
+              <path class="edge edge--on" d="M100 54 V96"/><path class="edge edge--on" d="M100 150 V192"/>
+              <circle class="node node--on" cx="100" cy="32" r="22"/>
+              <rect class="node" x="62" y="100" width="76" height="46" rx="2"/>
+              <rect class="node" x="54" y="196" width="92" height="46" rx="2"/>
+              <circle class="dot" cx="100" cy="75" r="3.5"/><circle class="dot" cx="100" cy="171" r="3.5"/>
+            </svg>
+          </div>
+          <form class="checkform" data-check-form novalidate>
+            <h3>Check your own receipt</h3>
+            <div class="checkform__row">
+              <label for="cf-epoch">Epoch
+                <input id="cf-epoch" name="epoch" inputmode="numeric" autocomplete="off" placeholder="237" required>
+              </label>
+              <label for="cf-hash">Receipt hash
+                <input id="cf-hash" name="hash" autocomplete="off" spellcheck="false" placeholder="0x…" required>
+              </label>
+            </div>
+            <div><button class="btn btn--secondary" type="submit">Read it on the node</button></div>
+            <p class="checkform__result" data-check-result aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="watches" aria-labelledby="watches-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6">
+        <div class="section-head">
+          <h2 id="watches-h">Six watches, one tick</h2>
+          <p>Each watch maps to one Telegraph intent. Edit the pack to your own wallet, ticker, protocol or validator.</p>
+        </div>
+        <ul class="rows">
+          <li><span class="rows__name">Gas price<small>Crosses the gwei threshold you set</small></span><span class="rows__value">gas</span></li>
+          <li><span class="rows__name">Wallet balance<small>An address or ENS name moves past a limit</small></span><span class="rows__value">wallet</span></li>
+          <li><span class="rows__name">Protocol TVL<small>A protocol's value locked shifts</small></span><span class="rows__value">TVL</span></li>
+          <li><span class="rows__name">Token supply<small>A mint or burn changes the total</small></span><span class="rows__value">supply</span></li>
+          <li><span class="rows__name">SEC filings<small>A new 10-K, 10-Q or 8-K is filed</small></span><span class="rows__value">filings</span></li>
+          <li><span class="rows__name">Validator balance<small>A beacon-chain balance drops</small></span><span class="rows__value">validator</span></li>
+        </ul>
+      </div>
+      <div class="span-6 start-7">
+        <div class="dgm" role="img" aria-label="A hub: six watches feed one tick that decides whether to alert you">
+          <svg viewBox="0 0 260 260" aria-hidden="true">
+            <g class="edge">
+              <path d="M130 130 L40 40"/><path d="M130 130 L130 28"/><path d="M130 130 L220 40"/>
+              <path d="M130 130 L40 220"/><path d="M130 130 L130 232"/><path d="M130 130 L220 220"/>
+            </g>
+            <circle class="node node--on" cx="130" cy="130" r="26"/>
+            <circle class="node" cx="40" cy="40" r="15"/><circle class="node" cx="130" cy="28" r="15"/><circle class="node" cx="220" cy="40" r="15"/>
+            <circle class="node" cx="40" cy="220" r="15"/><circle class="node" cx="130" cy="232" r="15"/><circle class="node" cx="220" cy="220" r="15"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="proof" data-moment="letters-assemble" aria-labelledby="trust-h">
+    <div class="wrap">
+      <h2 id="trust-h" class="mo-la__type">Proof on the node</h2>
+      <p class="mo-la__sub">Every receipt links to its record on the node. It names the payer, the answering miner and the fee, with a Merkle proof against the block root. Anyone can read it back and confirm the same facts, so nothing here rests on our word.</p>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6">
+        <div class="section-head">
+          <h2 id="how-h">How a watch becomes proof</h2>
+          <p>You run it yourself. Nothing here is hosted for you, so the wallet that pays is always your own.</p>
+        </div>
+        <ol class="steps-list">
+          <li><strong>Run it on your wallet</strong><p>Clone the pack, mint test USDC and start a watch. Setup takes about five minutes on Sepolia.</p></li>
+          <li><strong>It buys the fact</strong><p>Each check pays a miner a cent or so for a verified answer, inside the per-call and daily caps.</p></li>
+          <li><strong>The receipt verifies</strong><p>The node records the payer, the miner and the fee. Anyone can read that record back.</p></li>
+          <li><strong>Your wallet pays, in public</strong><p>The receipt proves which key paid. A payer address that is not one of ours does not by itself prove a different person — only a different key.</p></li>
+        </ol>
+      </div>
+      <div class="span-6 start-7">
+        <div class="dgm dgm--wide" role="img" aria-label="A pipeline: run, buy, verify, and a receipt at the end">
+          <svg viewBox="0 0 120 260" aria-hidden="true">
+            <path class="edge edge--on" d="M60 48 V74"/><path class="edge edge--on" d="M60 110 V136"/><path class="edge edge--on" d="M60 172 V198"/>
+            <circle class="node" cx="60" cy="30" r="17"/>
+            <circle class="node" cx="60" cy="92" r="17"/>
+            <circle class="node" cx="60" cy="154" r="17"/>
+            <circle class="node node--on" cx="60" cy="222" r="20"/>
+            <circle class="dot" cx="60" cy="61" r="3"/><circle class="dot" cx="60" cy="123" r="3"/><circle class="dot" cx="60" cy="185" r="3"/>
+          </svg>
+        </div>
+        <pre class="cmdblock"><span class="c"># the same steps as the pack README</span>
+git clone https://github.com/cipoklean/telegraph-purse.git
+cd telegraph-purse
+npm ci &amp;&amp; npm run build
+npm run setup          <span class="c"># burner wallet + test USDC</span>
+npm run deposit -- 2   <span class="c"># one-time deposit — asks fail without it</span>
+node scripts/fleet-watch.js --config usecases/telegraph-watch/config/pack.json --dry-run
+node scripts/fleet-watch.js --config usecases/telegraph-watch/config/pack.json</pre>
+        <a class="rep-link" href="https://github.com/cipoklean/telegraph-purse/tree/main/usecases/telegraph-watch">The pack on GitHub — usecases/telegraph-watch</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid grid--top">
+      <div class="span-6">
+        <div class="section-head"><h2 id="faq-h">Questions</h2></div>
+        <div class="faq">
+          <div class="faq__item"><h3>Is the consumption really independent?</h3><p>We do not claim it is. A payer address that is not one of ours proves only a different key, not a different person — the same operator could control both. The table marks the project wallets as project wallet and every other payer as other wallet; today the other-wallet count is zero.</p></div>
+          <div class="faq__item"><h3>What does a check cost?</h3><p>About a cent in Telegraph test USDC per call, on Ethereum Sepolia. No real money moves, and the purse caps bound every tick.</p></div>
+          <div class="faq__item"><h3>Which miners does it use?</h3><p>It ships pointed at plumbline-chain (6355) and plumbline-edgar (6392) for the first answer, with a second miner for corroboration. You can repoint any watch.</p></div>
+          <div class="faq__item"><h3>Do I have to trust this page?</h3><p>No. Each receipt links to its record on the node, and the page re-reads that record in your browser as you load it.</p></div>
+        </div>
+      </div>
+      <div class="span-6 start-7">
+        <div class="dgm" role="img" aria-label="A receipt with its fields and a check mark">
+          <svg viewBox="0 0 160 200" aria-hidden="true">
+            <rect class="node" x="30" y="16" width="100" height="168" rx="2"/>
+            <path class="edge" d="M46 52 H114 M46 74 H114 M46 96 H96"/>
+            <circle class="node--on" cx="80" cy="138" r="20"/>
+            <path d="M71 138 l6 6 l12 -13" fill="none" stroke="var(--p-action-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head"><h2 id="close-h">Run your own watch</h2></div>
+      <a class="btn btn--primary btn--xl" href="#how">Self-host it<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-5">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="ring" aria-hidden="true"></span>Telegraph Watch</a>
+          <p class="footer__lede">A self-hostable watch for on-chain and SEC facts, paid through Telegraph from your own wallet.</p>
+        </div>
+        <div class="span-3 start-7 footer__col"><h4>The tool</h4><ul><li><a href="#watches">Watches</a></li><li><a href="#how">How it works</a></li><li><a href="#receipts">Receipts</a></li></ul></div>
+        <div class="span-3 footer__col"><h4>Proof</h4><ul><li><a href="#proof">On-node records</a></li><li><a href="#faq">Questions</a></li><li><a href="https://github.com/cipoklean/telegraph-purse">GitHub</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Telegraph Watch</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Live, client-side verification: read each receipt's delivery record from the node and
+// confirm the answering miner is ours and who paid. No backend, re-checkable in devtools.
+// Rows are built with DOM APIs and textContent because the values come from a remote response.
+(() => {
+  const OURS = { "6355": "plumbline-chain", "6392": "plumbline-edgar" };
+  const OP = { "0x51b0228bd9b8bf78cedb11cb485ba9f80ccf4655": 1, "0x08cd5f179bfa4b84c87021beb46b1ef00a845e5e": 1 };
+  const LABEL = { gas: "gas", wallet: "wallet", tvl: "TVL", supply: "token supply", filings: "SEC filings", validator: "validator" };
+  const short = (a) => a ? a.slice(0, 6) + "…" + a.slice(-4) : "";
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+  const classify = (d) => {
+    if (!OURS[d.miner_id]) return "answered by another miner";
+    return OP[(d.payer || "").toLowerCase()] ? "paid by a project wallet" : "paid by a wallet we do not control";
+  };
+  const readDelivery = async (node, epoch, hash) => {
+    let res;
+    try {
+      res = await fetch(`${node}/v1/blocks/${epoch}/deliveries/${hash}`, { cache: "no-store" });
+    } catch {
+      return { outcome: "network" };
+    }
+    if (res.status === 404) return { outcome: "not_found" };
+    if (!res.ok) return { outcome: "network" };
+    try {
+      const body = await res.json();
+      if (!body || !body.delivery) return { outcome: "not_found" };
+      return { outcome: "ok", delivery: body.delivery };
+    } catch {
+      return { outcome: "network" };
+    }
+  };
+
+  const runLedger = async () => {
+    const tally = document.querySelector("[data-tally-line]");
+    const heroStatus = document.querySelector("[data-hero-status]");
+    const heroCard = document.querySelector("[data-latest]");
+    let cfg;
+    try {
+      const res = await fetch("receipts.json", { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      cfg = await res.json();
+    } catch {
+      if (tally) tally.textContent = "The node did not answer — nothing is verified right now.";
+      if (heroStatus) heroStatus.textContent = "node did not answer — not verified";
+      if (heroCard) heroCard.setAttribute("aria-label", "The most recent receipt, not verified: the node did not answer");
+      return;
+    }
+    const body = document.querySelector("[data-ledger-body]");
+    const total = cfg.receipts.length;
+    const rows = [];
+    let read = 0, op = 0, other = 0;
+    for (const r of cfg.receipts) {
+      const out = await readDelivery(cfg.node, r.epoch, r.receipt_hash);
+      if (out.outcome !== "ok" || !OURS[out.delivery.miner_id]) { rows.push({ watch: LABEL[r.watch] || r.watch, unread: true }); continue; }
+      read++;
+      const d = out.delivery;
+      const ours = OP[(d.payer || "").toLowerCase()];
+      ours ? op++ : other++;
+      rows.push({ watch: LABEL[r.watch] || r.watch, miner: OURS[d.miner_id], payer: short(d.payer), usd: d.usdc / 1e6, ours,
+        url: `${cfg.node}/v1/blocks/${r.epoch}/deliveries/${r.receipt_hash}`, first: r === cfg.receipts[0] });
+    }
+    // hero card: the first listed receipt only
+    const heroRow = rows.find((x) => x && x.first);
+    if (heroStatus) {
+      if (read === 0) heroStatus.textContent = "node did not answer — not verified";
+      else if (heroRow) heroStatus.textContent = "verified on devnode";
+      else heroStatus.textContent = "this receipt did not read back — not verified";
+    }
+    if (heroCard) {
+      heroCard.setAttribute("aria-label", heroRow && read > 0
+        ? "The most recent verified receipt: gas 0.0603 gwei, paid to plumbline-chain, verified on the node"
+        : "The most recent receipt, not verified: the node did not answer for it");
+    }
+    if (read === 0) {
+      if (tally) tally.textContent = "The node did not answer — nothing is verified right now.";
+      return;
+    }
+    if (body) {
+      body.textContent = "";
+      for (const r of rows) {
+        if (!r) continue;
+        const tr = el("tr");
+        if (r.unread) {
+          tr.append(el("td", "", r.watch));
+          const gap = el("td", "", "did not read back — not verified");
+          gap.colSpan = 4;
+          tr.append(gap);
+          body.append(tr);
+          continue;
+        }
+        tr.append(
+          el("td", "", r.watch),
+          el("td", "mono", r.miner),
+          el("td", "mono col-payer", r.payer),
+          el("td", "num mono", `$${r.usd.toFixed(2)}`),
+        );
+        const who = el("td");
+        const pill = el("a", `pill ${r.ours ? "" : "pill--ind"}`.trim(), r.ours ? "project wallet" : "other wallet");
+        pill.href = r.url;
+        pill.target = "_blank";
+        pill.rel = "noopener";
+        who.append(pill);
+        tr.append(who);
+        body.append(tr);
+      }
+    }
+    if (tally) {
+      tally.textContent = read === total
+        ? `${read} receipts verified against the node. ${op} were paid by a project wallet, and ${other} by another wallet.`
+        : `${read} of ${total} receipts read back against the node so far. Of those, ${op} were paid by a project wallet, and ${other} by another wallet.`;
+    }
+  };
+
+  const wireForm = () => {
+    const form = document.querySelector("[data-check-form]");
+    if (!form) return;
+    const result = form.querySelector("[data-check-result]");
+    const epochInput = form.querySelector("#cf-epoch");
+    const hashInput = form.querySelector("#cf-hash");
+    const say = (nodes) => {
+      result.textContent = "";
+      for (const n of nodes) result.append(n, " ");
+    };
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const epochRaw = epochInput.value.trim();
+      const hashRaw = hashInput.value.trim();
+      if (!/^[1-9]\d*$/.test(epochRaw)) {
+        say([document.createTextNode("Epoch must be a positive integer.")]);
+        epochInput.focus();
+        return;
+      }
+      if (!/^0x[0-9a-fA-F]{64}$/.test(hashRaw)) {
+        say([document.createTextNode("Receipt hash must be 0x followed by 64 hexadecimal characters.")]);
+        hashInput.focus();
+        return;
+      }
+      say([document.createTextNode("Reading the node…")]);
+      let cfg;
+      try {
+        cfg = await (await fetch("receipts.json", { cache: "no-store" })).json();
+      } catch {
+        say([document.createTextNode("Could not load the page configuration, so the node address is unknown.")]);
+        return;
+      }
+      const out = await readDelivery(cfg.node, epochRaw, hashRaw);
+      if (out.outcome === "network") {
+        say([document.createTextNode("The node did not answer — check your connection and try again.")]);
+        return;
+      }
+      if (out.outcome === "not_found") {
+        say([document.createTextNode(`No delivery with that receipt hash is recorded in epoch ${epochRaw}.`)]);
+        return;
+      }
+      const d = out.delivery;
+      const verdict = classify(d);
+      const minerName = OURS[d.miner_id] || `miner ${d.miner_id}`;
+      const lines = [
+        `payer ${short(d.payer)}`, `answered by ${minerName} (${d.miner_id})`, `intent ${d.intent}`,
+        `amount $${(d.usdc / 1e6).toFixed(2)}`, `class ${d.class}`,
+      ];
+      result.textContent = "";
+      const mono = el("span", "mono", lines.join(" · "));
+      const verdictEl = el("span", `checkform__verdict ${verdict === "paid by a wallet we do not control" ? "checkform__verdict--other" : ""}`, ` — ${verdict}.`);
+      result.append(mono, verdictEl);
+      if (verdict === "paid by a wallet we do not control") {
+        const params = new URLSearchParams({
+          title: `Independent receipt: epoch ${epochRaw}`,
+          body: `epoch: ${epochRaw}
+receipt hash: ${hashRaw}`,
+        });
+        const link = el("a", "rep-link", "Tell us about it — open a prefilled issue");
+        link.href = `https://github.com/cipoklean/telegraph-watch/issues/new?${params.toString()}`;
+        link.target = "_blank";
+        link.rel = "noopener";
+        result.append(document.createElement("br"), link);
+      }
+    });
+  };
+
+  runLedger();
+  wireForm();
+})();
+</script>
+<nav class="actionbar" aria-label="Primary action">
+  <a class="btn btn--primary" href="#how">Self-host it</a>
+</nav>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+</body>
+</html>

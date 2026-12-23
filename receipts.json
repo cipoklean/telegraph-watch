@@ -1,0 +1,16 @@
+{
+  "node": "https://devnode.telegraphprotocol.com",
+  "our_miners": { "6355": "plumbline-chain", "6392": "plumbline-edgar" },
+  "operator_wallets": {
+    "0x51b0228bd9b8bf78cedb11cb485ba9f80ccf4655": "submission wallet",
+    "0x08cd5f179bfa4b84c87021beb46b1ef00a845e5e": "operator demo wallet"
+  },
+  "receipts": [
+    { "epoch": 237, "receipt_hash": "0x699d68435de110e6e1398f4b46bb7aa4e848b3aafb492e498789c74263f0e65c", "watch": "gas" },
+    { "epoch": 237, "receipt_hash": "0xfdeca7d28874703e0ae001b00c5b378a3bf468d5a80520e7f88f50db0dd6efd0", "watch": "wallet" },
+    { "epoch": 237, "receipt_hash": "0x4448dadbb2254c3f3de5be51282e1833b5bb262b143254c59c04fdee4e57fc5e", "watch": "tvl" },
+    { "epoch": 237, "receipt_hash": "0xeed56e4e0d1b74c2b74a5e00e1cc8d8972c6a7e43a94dd3f573e2e739c7fddf1", "watch": "supply" },
+    { "epoch": 237, "receipt_hash": "0xaeed9a7fcc24c55083bad9dbf806b62d07701c0f197c712638c097193daf3544", "watch": "filings" },
+    { "epoch": 237, "receipt_hash": "0x8e23317f8aed3c6ce25b3718f033ce7673c2cc41a9c57f2d11af68fdf97c4a1b", "watch": "validator" }
+  ]
+}
